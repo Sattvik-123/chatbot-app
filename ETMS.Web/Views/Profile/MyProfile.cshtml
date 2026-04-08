@@ -1,0 +1,508 @@
+﻿@model ETMS.Application.DTOs.Profile.EmployeeProfileDto
+@{
+    ViewData["Title"] = "My Profile";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    .ep-wrapper {
+        max-width: 860px;
+        margin: 0 auto;
+        padding: 28px 16px;
+        font-family: 'Segoe UI', sans-serif;
+    }
+
+    .ep-alert-success, .ep-alert-error {
+        padding: 12px 18px;
+        border-radius: 10px;
+        font-size: 14px;
+        font-weight: 600;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .ep-alert-success {
+        background: #f0fdf4;
+        color: #16a34a;
+        border: 1px solid #bbf7d0;
+    }
+
+    .ep-alert-error {
+        background: #fff5f5;
+        color: #dc2626;
+        border: 1px solid #fecaca;
+    }
+
+    .ep-header-card {
+        position: relative;
+        border-radius: 18px;
+        overflow: hidden;
+        margin-bottom: 22px;
+        box-shadow: 0 6px 32px rgba(26,86,219,0.18);
+    }
+
+    .ep-header-bg {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(135deg, #1a56db 0%, #2563eb 60%, #1d4ed8 100%);
+        z-index: 0;
+    }
+
+        .ep-header-bg::before {
+            content: '';
+            position: absolute;
+            top: -60px;
+            right: -60px;
+            width: 260px;
+            height: 260px;
+            background: rgba(255,255,255,0.07);
+            border-radius: 50%;
+        }
+
+        .ep-header-bg::after {
+            content: '';
+            position: absolute;
+            bottom: -40px;
+            left: 30%;
+            width: 180px;
+            height: 180px;
+            background: rgba(255,255,255,0.04);
+            border-radius: 50%;
+        }
+
+    .ep-header-content {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        align-items: center;
+        gap: 22px;
+        padding: 30px 34px;
+    }
+
+    .ep-avatar {
+        width: 74px;
+        height: 74px;
+        border-radius: 50%;
+        background: rgba(255,255,255,0.22);
+        color: #fff;
+        font-size: 26px;
+        font-weight: 800;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        border: 3px solid rgba(255,255,255,0.38);
+    }
+
+    .ep-header-info {
+        flex: 1;
+    }
+
+        .ep-header-info h2 {
+            color: #fff;
+            font-size: 22px;
+            font-weight: 800;
+            margin: 0 0 3px;
+        }
+
+        .ep-header-info p {
+            color: rgba(255,255,255,0.8);
+            font-size: 14px;
+            margin: 0 0 13px;
+        }
+
+    .ep-badges {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .ep-badge {
+        padding: 4px 13px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .ep-badge-white {
+        border: 1.5px solid rgba(255,255,255,0.45);
+        color: #fff;
+        background: transparent;
+    }
+
+    .ep-badge-green {
+        background: rgba(74,222,128,0.18);
+        border: 1.5px solid rgba(74,222,128,0.55);
+        color: #4ade80;
+    }
+
+    .ep-edit-btn {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        padding: 10px 22px;
+        background: rgba(255,255,255,0.15);
+        border: 1.5px solid rgba(255,255,255,0.5);
+        border-radius: 10px;
+        color: #fff;
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.2s;
+        flex-shrink: 0;
+    }
+
+        .ep-edit-btn:hover {
+            background: rgba(255,255,255,0.26);
+        }
+
+    .ep-edit-btn-active {
+        background: rgba(255,255,255,0.22) !important;
+    }
+
+    .ep-card {
+        background: #fff;
+        border-radius: 16px;
+        border: 1px solid #edf1f9;
+        box-shadow: 0 2px 14px rgba(0,0,0,0.055);
+        margin-bottom: 20px;
+        overflow: hidden;
+    }
+
+    .ep-card-header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 16px 26px;
+        font-size: 15px;
+        font-weight: 700;
+        color: #1a2340;
+        border-bottom: 1px solid #f0f3fa;
+        background: #fafbff;
+    }
+
+    .ep-card-icon {
+        width: 34px;
+        height: 34px;
+        background: #eef3ff;
+        color: #1a56db;
+        border-radius: 9px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 15px;
+        flex-shrink: 0;
+    }
+
+    .ep-card-body {
+        padding: 24px 26px;
+    }
+
+    .ep-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px 32px;
+    }
+
+    .ep-field label {
+        display: block;
+        font-size: 10.5px;
+        font-weight: 700;
+        color: #8a99b3;
+        letter-spacing: 0.7px;
+        text-transform: uppercase;
+        margin-bottom: 6px;
+    }
+
+    .ep-input {
+        width: 100%;
+        padding: 10px 14px;
+        border: 1.5px solid #e8ecf4;
+        border-radius: 9px;
+        font-size: 14px;
+        font-weight: 500;
+        color: #1a2340;
+        background: #f8fafc;
+        outline: none;
+        transition: all 0.2s;
+        font-family: inherit;
+        box-sizing: border-box;
+    }
+
+        .ep-input[readonly] {
+            background: #f8fafc;
+            color: #1a2340;
+            cursor: default;
+        }
+
+    .ep-input-active {
+        background: #fff !important;
+        border-color: #1a56db !important;
+        box-shadow: 0 0 0 3px rgba(26,86,219,0.09) !important;
+        cursor: text !important;
+    }
+
+    .ep-input:not([readonly]):focus {
+        border-color: #1a56db;
+        background: #fff;
+        box-shadow: 0 0 0 3px rgba(26,86,219,0.09);
+    }
+
+    .ep-save-bar {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        justify-content: flex-end;
+        padding: 4px 0 12px;
+    }
+
+    .ep-btn-save {
+        padding: 11px 26px;
+        background: linear-gradient(135deg, #1a56db, #2563eb);
+        color: #fff;
+        border: none;
+        border-radius: 10px;
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        box-shadow: 0 3px 12px rgba(26,86,219,0.28);
+        font-family: inherit;
+        transition: opacity 0.2s;
+    }
+
+        .ep-btn-save:hover {
+            opacity: 0.9;
+        }
+
+    .ep-btn-cancel {
+        padding: 11px 22px;
+        background: #fff;
+        color: #5a6a85;
+        border: 1.5px solid #e4e4e4;
+        border-radius: 10px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        font-family: inherit;
+        transition: all 0.2s;
+    }
+
+        .ep-btn-cancel:hover {
+            background: #f4f7fa;
+        }
+
+    @@media (max-width: 600px) {
+        .ep-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .ep-header-content {
+            flex-wrap: wrap;
+            padding: 20px;
+        }
+
+        .ep-avatar {
+            width: 58px;
+            height: 58px;
+            font-size: 20px;
+        }
+    }
+</style>
+
+<div class="ep-wrapper">
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="ep-alert-success">
+            <i class="bi bi-check-circle-fill"></i> @TempData["Success"]
+        </div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="ep-alert-error">
+            <i class="bi bi-x-circle-fill"></i> @TempData["Error"]
+        </div>
+    }
+    <!-- Back to Dashboard - RIGHT side -->
+    <div style="display:flex; justify-content:flex-end; margin-bottom:18px;">
+        <a asp-controller="Dashboard" asp-action="Index"
+           style="display:inline-flex; align-items:center; gap:8px;
+              padding:9px 18px; background:#fff;
+              border:1.5px solid #e4e4e4; border-radius:10px;
+              font-size:13px; font-weight:600; color:#5a6a85;
+              text-decoration:none; box-shadow:0 2px 8px rgba(0,0,0,0.06);
+              transition:all 0.2s;">
+            <i class="bi bi-arrow-left"></i> Back to Dashboard
+        </a>
+    </div>
+
+    <!-- Header -->
+    <div class="ep-header-card">
+        <div class="ep-header-bg"></div>
+        <div class="ep-header-content">
+            <div class="ep-avatar">
+                @(Model.FirstName?[0].ToString().ToUpper())@(Model.LastName?[0].ToString().ToUpper())
+            </div>
+            <div class="ep-header-info">
+                <h2>@Model.FirstName @Model.LastName</h2>
+                <p>@Model.Designation &middot; @Model.Branch</p>
+                <div class="ep-badges">
+                    <span class="ep-badge ep-badge-white">@Model.EmployeeCode</span>
+                    <span class="ep-badge ep-badge-white">@Model.EmploymentType</span>
+                    <span class="ep-badge ep-badge-green">Active</span>
+                </div>
+            </div>
+            <button class="ep-edit-btn" id="editToggleBtn" onclick="toggleEdit()" type="button">
+                <i class="bi bi-pencil" id="editIcon"></i>
+                <span id="editLabel">Edit</span>
+            </button>
+        </div>
+    </div>
+
+    <form asp-action="UpdateProfile" method="post">
+
+        <!-- Personal Information -->
+        <div class="ep-card">
+            <div class="ep-card-header">
+                <div class="ep-card-icon"><i class="bi bi-person-fill"></i></div>
+                Personal Information
+            </div>
+            <div class="ep-card-body">
+                <div class="ep-grid">
+                    <div class="ep-field">
+                        <label>First Name</label>
+                        <input type="text" class="ep-input edit-field" value="@Model.FirstName" name="FirstName" readonly />
+                    </div>
+                    <div class="ep-field">
+                        <label>Last Name</label>
+                        <input type="text" class="ep-input edit-field" value="@Model.LastName" name="LastName" readonly />
+                    </div>
+                    <div class="ep-field">
+                        <label>Date of Joining</label>
+                        <input type="text" class="ep-input" value="@Model.DateOfJoining.ToString("dd MMM yyyy")" readonly />
+                    </div>
+                    <div class="ep-field">
+                        <label>Grade</label>
+                        <input type="text" class="ep-input edit-field" value="@Model.Grade" name="Grade" readonly />
+                    </div>
+                    <div class="ep-field">
+                        <label>SBU</label>
+                        <input type="text" class="ep-input edit-field" value="@Model.SBU" name="SBU" readonly />
+                    </div>
+                    <div class="ep-field">
+                        <label>Company</label>
+                        <input type="text" class="ep-input edit-field" value="@Model.Company" name="Company" readonly />
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Employment Details -->
+        <div class="ep-card">
+            <div class="ep-card-header">
+                <div class="ep-card-icon"><i class="bi bi-briefcase-fill"></i></div>
+                Employment Details
+            </div>
+            <div class="ep-card-body">
+                <div class="ep-grid">
+                    <div class="ep-field">
+                        <label>Employee Code</label>
+                        <input type="text" class="ep-input" value="@Model.EmployeeCode" readonly />
+                    </div>
+                    <div class="ep-field">
+                        <label>Employment Type</label>
+                        <input type="text" class="ep-input" value="@Model.EmploymentType" readonly />
+                    </div>
+                    <div class="ep-field">
+                        <label>Department</label>
+                        <input type="text" class="ep-input" value="@Model.Department" readonly />
+                    </div>
+                    <div class="ep-field">
+                        <label>Designation</label>
+                        <input type="text" class="ep-input" value="@Model.Designation" readonly />
+                    </div>
+                    <div class="ep-field">
+                        <label>Branch</label>
+                        <input type="text" class="ep-input" value="@Model.Branch" readonly />
+                    </div>
+                    <div class="ep-field">
+                        <label>Reporting Manager</label>
+                        <input type="text" class="ep-input" value="@Model.ReportingManager" readonly />
+                    </div>
+                    <div class="ep-field">
+                        <label>Cost Center</label>
+                        <input type="text" class="ep-input edit-field" value="@Model.CostCenter" name="CostCenter" readonly />
+                    </div>
+                    <div class="ep-field">
+                        <label>HRBP</label>
+                        <input type="text" class="ep-input edit-field" value="@Model.HRBP" name="HRBP" readonly />
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Save Bar -->
+        <div id="saveBar" class="ep-save-bar" style="display:none;">
+            <button type="submit" class="ep-btn-save">
+                <i class="bi bi-save"></i> Save Changes
+            </button>
+            <button type="button" class="ep-btn-cancel" onclick="cancelEdit()">
+                Cancel
+            </button>
+        </div>
+
+    </form>
+</div>
+
+@section Scripts {
+    <script>
+        let originalValues = {};
+
+        function toggleEdit() {
+            const fields = document.querySelectorAll('.edit-field');
+            const saveBar = document.getElementById('saveBar');
+            const label  = document.getElementById('editLabel');
+            const icon   = document.getElementById('editIcon');
+            const btn    = document.getElementById('editToggleBtn');
+            const isReadonly = fields[0].hasAttribute('readonly');
+
+            if (isReadonly) {
+                fields.forEach(f => {
+                    originalValues[f.name] = f.value;
+                    f.removeAttribute('readonly');
+                    f.classList.add('ep-input-active');
+                });
+                saveBar.style.display = 'flex';
+                label.textContent = 'Cancel';
+                icon.className = 'bi bi-x';
+                btn.classList.add('ep-edit-btn-active');
+            } else {
+                cancelEdit();
+            }
+        }
+
+        function cancelEdit() {
+            const fields = document.querySelectorAll('.edit-field');
+            const saveBar = document.getElementById('saveBar');
+            const label  = document.getElementById('editLabel');
+            const icon   = document.getElementById('editIcon');
+            const btn    = document.getElementById('editToggleBtn');
+
+            fields.forEach(f => {
+                if (originalValues[f.name] !== undefined) f.value = originalValues[f.name];
+                f.setAttribute('readonly', true);
+                f.classList.remove('ep-input-active');
+            });
+            saveBar.style.display = 'none';
+            label.textContent = 'Edit';
+            icon.className = 'bi bi-pencil';
+            btn.classList.remove('ep-edit-btn-active');
+            originalValues = {};
+        }
+    </script>
+}

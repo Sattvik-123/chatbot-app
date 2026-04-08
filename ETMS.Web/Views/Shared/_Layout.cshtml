@@ -1,0 +1,237 @@
+﻿@using System.Security.Claims
+@using ETMS.Application.Interfaces
+@inject IEmployeeRepository EmployeeRepo
+@inject ITransferRequestRepository TransferRepo
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - ETMS.Web</title>
+    <script type="importmap"></script>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/ETMS.Web.styles.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/Home.css" />
+    <link rel="stylesheet" href="~/css/content-scroll.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/chatbot.css" />
+   
+    <style>
+        .dropdown-toggle-no-caret::after {
+            display: none !important;
+        }
+
+        body {
+            background-color: #f4f7fa;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
+            <div class="container-fluid">
+                <a class="navbar-brand fw-bold" asp-area="" asp-controller="Dashboard" asp-action="Index" style="color: #333;">Employee Transfer</a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse"
+                        aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-end">
+                    <div class="d-flex align-items-center">
+                        @if (User.Identity != null && User.Identity.IsAuthenticated)
+                        {
+                            var empIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+                            if (int.TryParse(empIdClaim, out int empId))
+                            {
+                                var currentEmp = await EmployeeRepo.GetEmployeeByIdAsync(empId);
+                                var allMyRequests = await TransferRepo.GetByEmployeeIdAsync(empId);
+                                var recentRequests = allMyRequests.Take(3).ToList();
+                                var notifCount = recentRequests.Count;
+
+                                if (currentEmp != null)
+                                {
+                                    <!-- Notification Bell Dropdown -->
+                                    <div class="dropdown me-4 mt-1">
+                                        <a href="#" class="d-flex align-items-center link-dark text-decoration-none dropdown-toggle-no-caret position-relative"
+                                           id="dropdownNotifications" data-bs-toggle="dropdown" aria-expanded="false">
+                                            <i class="far fa-bell" style="font-size: 1.3rem; color: #555;"></i>
+                                            @if (notifCount > 0)
+                                            {
+                                                <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
+                                                      style="font-size: 0.6rem; margin-top: 2px;">
+                                                    @notifCount
+                                                    <span class="visually-hidden">unread messages</span>
+                                                </span>
+                                            }
+                                        </a>
+                                        <ul class="dropdown-menu dropdown-menu-end shadow border-0"
+                                            aria-labelledby="dropdownNotifications"
+                                            style="width: 320px; border-radius: 8px;">
+                                            <li><h6 class="dropdown-header fw-bold text-dark" style="font-size: 14px;">Recent Request Updates</h6></li>
+                                            <li><hr class="dropdown-divider"></li>
+                                            @if (!recentRequests.Any())
+                                            {
+                                                <li><span class="dropdown-item-text text-muted small text-center d-block py-2">No recent updates</span></li>
+                                            }
+                                            else
+                                            {
+                                                foreach (var req in recentRequests)
+                                                {
+                                                    string iconClass = req.Status == "Approved" ? "fa-check" : (req.Status == "Rejected" ? "fa-times" : "fa-clock");
+                                                    string bgClass = req.Status == "Approved" ? "bg-success" : (req.Status == "Rejected" ? "bg-danger" : "bg-warning");
+                                                    <li>
+                                                        <a class="dropdown-item py-2 px-3" href="#">
+                                                            <div class="d-flex align-items-center">
+                                                                <div class="@bgClass text-white rounded-circle d-flex align-items-center justify-content-center me-3"
+                                                                     style="width: 35px; height: 35px; flex-shrink: 0;">
+                                                                    <i class="fas @iconClass" style="font-size: 14px;"></i>
+                                                                </div>
+                                                                <div>
+                                                                    <p class="mb-0 fw-bold" style="font-size: 13px; color: #333;">TR-@req.TransferRequestId.ToString("D5")</p>
+                                                                    <p class="mb-0 text-muted" style="font-size: 12px; white-space: normal;">Status: @req.Status</p>
+                                                                </div>
+                                                            </div>
+                                                        </a>
+                                                    </li>
+                                                }
+                                            }
+                                            <li><hr class="dropdown-divider"></li>
+                                            <li>
+                                                <a asp-controller="Dashboard" asp-action="Index"
+                                                   class="dropdown-item text-center small fw-bold"
+                                                   style="color: #00d0f1;">View All Requests</a>
+                                            </li>
+                                        </ul>
+                                    </div>
+
+                                    <!-- Employee Name + Employment Type -->
+                                    <div class="text-end me-3 d-none d-sm-block">
+                                        <div class="fw-bold" style="font-size: 15px; color: #333; line-height: 1.2;">
+                                            @currentEmp.FirstName @currentEmp.LastName
+                                        </div>
+                                        <div class="text-muted" style="font-size: 13px;">
+                                            @currentEmp.EmploymentType
+                                        </div>
+                                    </div>
+
+                                    <!-- Avatar + User Dropdown -->
+                                    <div class="dropdown">
+                                        <a href="#" class="d-flex align-items-center link-dark text-decoration-none"
+                                           id="navbarDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                                            <div class="bg-info text-white rounded-circle d-flex align-items-center justify-content-center fw-bold"
+                                                 style="width: 35px; height: 35px; font-size: 0.9rem;">
+                                                @currentEmp.FirstName.Substring(0, 1)
+                                            </div>
+                                        </a>
+                                        <ul class="dropdown-menu dropdown-menu-end border-0 shadow-sm mt-2" aria-labelledby="navbarDropdown">
+                                            <li>
+                                                <h6 class="dropdown-header">
+                                                    @currentEmp.EmployeeCode <br />
+                                                    <span class="fw-normal">Mumbai Branch</span>
+                                                </h6>
+                                            </li>
+                                            <li><hr class="dropdown-divider"></li>
+
+                                            <!-- ✅ Fixed My Profile link -->
+                                            <li>
+                                                <a class="dropdown-item" asp-controller="Profile" asp-action="MyProfile">
+                                                    <i class="fas fa-user-circle me-2"></i> My Profile
+                                                </a>
+                                            </li>
+
+                                            <!-- ✅ Fixed Settings link -->
+                                            <li>
+                                                <a class="dropdown-item" asp-controller="Profile" asp-action="Settings">
+                                                    <i class="fas fa-cog me-2"></i> Settings
+                                                </a>
+                                            </li>
+
+                                            <li><hr class="dropdown-divider"></li>
+                                            <li>
+                                                <a class="dropdown-item text-danger" href="/Account/Logout">
+                                                    <i class="fas fa-sign-out-alt me-2"></i> Logout
+                                                </a>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                }
+                            }
+                        }
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <div class="container-fluid" style="max-width: 1400px; min-height: 100vh; padding-bottom: 100px;">
+        <main role="main">
+            @RenderBody()
+        </main>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+    
+    @{
+    var chatRole = User.FindFirst(
+        System.Security.Claims.ClaimTypes.Role)?.Value ?? "Employee";
+    var botName = (chatRole == "HR" || chatRole == "HOD" || chatRole == "Manager")
+        ? "ETMS Agent" : "ETMS Assistant";
+}
+
+<div id="chat-bubble" onclick="toggleChat()">
+    <span>💬</span>
+    <div class="chat-unread" id="chat-unread">1</div>
+</div>
+
+<div id="chat-window" data-role="@chatRole">
+    <div id="chat-header">
+        <div class="chat-header-left">
+            <div class="chat-avatar">🤖</div>
+            <div>
+                <div class="chat-bot-name">@botName</div>
+                <div class="chat-status">
+                    <div class="chat-dot"></div>
+                    <span>Powered by Azure AI</span>
+                </div>
+            </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+            <span class="chat-role-badge">@chatRole</span>
+            <button id="chat-close-btn" onclick="toggleChat()">✕</button>
+        </div>
+    </div>
+
+    <div id="chat-messages">
+        <div class="ai-label">⚡ Azure AI Foundry · GPT-4o-mini</div>
+        <div class="msg bot">
+            @if (chatRole == "HR" || chatRole == "HOD" || chatRole == "Manager")
+            {
+                <text>👋 Hi! I'm your <b>ETMS Agent</b>.<br/>
+                I have full access to real transfer data.<br/>
+                I can generate <b>PDF</b> and <b>Excel</b> reports!</text>
+            }
+            else
+            {
+                <text>👋 Hi! I'm your <b>ETMS Assistant</b>.<br/>
+                Ask me anything about your transfers,<br/>
+                profile or settings!</text>
+            }
+        </div>
+    </div>
+
+    <div id="chat-input-area">
+        <input type="text" id="chat-input"
+               placeholder="Ask me anything..." />
+        <button id="chat-send-btn" onclick="sendMessage()">➤</button>
+    </div>
+</div>
+
+<script src="~/js/chatbot.js"></script>
+    
+</body>
+</html>
